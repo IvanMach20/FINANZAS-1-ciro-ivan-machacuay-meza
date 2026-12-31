@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Finanzas I, Ciro Ivan Machacuay Meza</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(80% 90% at 20% 0,#1d3767,#0f1e3b 55%,#0a1426);color:#edf1f7;color-scheme:dark;font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+main{width:min(420px,100%);background:#101d36;border:1px solid #2f4266;border-top:4px solid #d0a848;border-radius:14px;padding:32px 28px}
+h1{margin:0;font-size:38px;line-height:1.1}p{margin:6px 0 0;color:#a6b2c5}label{display:block;margin-top:24px;font-weight:600}
+input{width:100%;height:48px;margin-top:6px;padding:0 14px;font:inherit;border:1.5px solid #6d7c95;border-radius:8px;background:#060b15;color:inherit}
+button{width:100%;height:48px;margin-top:14px;border:0;border-radius:8px;background:#d0a848;color:#060b15;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #f0d78f;outline-offset:2px}#m{min-height:24px;color:#ffb4a8;margin-top:12px}
+</style></head><body>
+<main><h1>Finanzas I</h1><p>Ciro Ivan Machacuay Meza</p><form id="f"><label for="k">Clave del curso</label><input id="k" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="b">Entrar</button></form><p id="m" role="status"></p><noscript>Active JavaScript para entrar.</noscript></main>
+<script>
+{const $=i=>document.getElementById(i),G='fin1-clave';
+const lee=()=>{try{return localStorage.getItem(G)||''}catch{return''}},pon=v=>{try{v?localStorage.setItem(G,v):localStorage.removeItem(G)}catch{}};
+const abre=async(k,callado)=>{$('b').disabled=true;$('m').textContent='Abriendo el curso…';
+let d;try{const r=await fetch('datos.bin',{cache:'no-cache'});if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer())}catch{$('b').disabled=false;$('m').textContent='No se pudo cargar el curso. Revise su conexión e inténtelo otra vez.';return}
+try{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']),K=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:600000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},K,d.slice(28)),h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+pon(k);document.open();document.write(h);document.close()}catch{pon('');$('b').disabled=false;$('m').textContent=callado?'Escriba la clave vigente del curso.':'La clave no es correcta.'}};
+const h=decodeURIComponent(location.hash.slice(1)),enlace=h.startsWith('clave=')?h.slice(6):'';
+if(enlace)history.replaceState(null,'',location.pathname);
+$('f').addEventListener('submit',e=>{e.preventDefault();abre($('k').value.trim().toLowerCase())});
+const k=enlace||lee();if(k)abre(k,true)}
+</script></body></html>
