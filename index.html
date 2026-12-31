@@ -19,5 +19,6 @@ pon(k);document.open();document.write(h);document.close()}catch{pon('');$('b').d
 const h=decodeURIComponent(location.hash.slice(1)),enlace=h.startsWith('clave=')?h.slice(6):'';
 if(enlace)history.replaceState(null,'',location.pathname);
 $('f').addEventListener('submit',e=>{e.preventDefault();abre($('k').value.trim().toLowerCase())});
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#clave='))location.reload()});
 const k=enlace||lee();if(k)abre(k,true)}
 </script></body></html>
