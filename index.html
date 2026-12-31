@@ -14,10 +14,12 @@ button{width:100%;height:48px;margin-top:14px;border:0;border-radius:8px;backgro
 <script>
 {const $=i=>document.getElementById(i),G='fin1-clave';
 const lee=()=>{try{return localStorage.getItem(G)||''}catch{return''}},pon=v=>{try{v?localStorage.setItem(G,v):localStorage.removeItem(G)}catch{}};
+const trae=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw 0;return new Uint8Array(await r.arrayBuffer())};
+const descifra=async(k,d)=>{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']),K=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:600000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},K,d.slice(28));return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
 const abre=async(k,callado)=>{document.body.className='va';$('b').disabled=true;$('m').textContent='Abriendo el curso…';
-let d;try{const r=await fetch('datos.bin',{cache:'no-cache'});if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer())}catch{document.body.className='';$('b').disabled=false;$('m').textContent='No se pudo cargar el curso. Revise su conexión e inténtelo otra vez.';return}
-try{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']),K=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:600000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},K,d.slice(28)),h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-pon(k);document.open();document.write(h);document.close()}catch{pon('');document.body.className='';$('b').disabled=false;$('m').textContent=callado?'Escriba la clave vigente del curso.':'La clave no es correcta.'}};
+let d;try{d=await trae('datos.bin')}catch{document.body.className='';$('b').disabled=false;$('m').textContent='No se pudo cargar el curso. Revise su conexión e inténtelo otra vez.';return}
+try{const h=new TextDecoder().decode(await descifra(k,d));
+pon(k);window.FIN1=async f=>descifra(k,await trae(f+'.bin'));document.open();document.write(h);document.close()}catch{pon('');document.body.className='';$('b').disabled=false;$('m').textContent=callado?'Escriba la clave vigente del curso.':'La clave no es correcta.'}};
 const h=decodeURIComponent(location.hash.slice(1)),enlace=h.startsWith('clave=')?h.slice(6):'';
 if(enlace)history.replaceState(null,'',location.pathname);
 $('f').addEventListener('submit',e=>{e.preventDefault();abre($('k').value.trim().toLowerCase())});
